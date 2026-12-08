@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff1f3">
+<title>A little question for you 💌</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--rose:#b72550;--ink:#4b2636}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 10%,#fff 0,transparent 50%),linear-gradient(140deg,#ffe4e9,#fff5e9);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);padding: max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));overflow-x:hidden}
+.card{width:min(100%,460px);text-align:center;background:#fffaf9;border:1px solid #f0d5db;border-radius:28px;padding:30px 18px 20px;box-shadow:0 18px 65px #9a29431b;position:relative;z-index:1}
+.eyebrow{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:#956275;font-weight:700}.emoji{font-size:52px;margin:14px 0 4px}h1{font-family:Georgia,serif;font-size:clamp(30px,8vw,44px);line-height:1.08;letter-spacing:-.035em;margin:12px 0;color:#8a2448}p{line-height:1.5;margin:12px 0;font-size:15px}.arena{position:relative;height:clamp(210px,32vh,260px);width:100%;margin:8px 0 0;overflow:hidden;border-radius:20px;background:#fff1f3;touch-action:manipulation}
+button{font:inherit;font-weight:750;border:0;cursor:pointer;min-height:48px;border-radius:999px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}button:focus-visible,a:focus-visible{outline:3px solid #a92555;outline-offset:3px}#yes{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#bc2853;color:white;padding:13px 27px;min-width:112px;box-shadow:0 8px 20px #b7255038;z-index:2;transition:scale .2s}#no{position:absolute;left:0;top:0;background:#fff;color:#9a2e50;border:1px solid #edb9c8;padding:10px 18px;min-width:78px;z-index:3;white-space:nowrap;touch-action:none;transition:none}#message{min-height:48px;display:grid;place-items:center;color:#9b3557;font-weight:650;font-size:14px;margin:12px 0 0}.small{font-size:12px;color:#906c79}.exit{background:none;color:#906c79;font-size:12px;font-weight:500;min-height:36px;text-decoration:underline}.result{padding:8px 4px 16px}.result h1{font-size:38px}.countdown{margin:22px auto 15px;padding:17px 12px;border:1px solid #f0d5db;border-radius:16px;background:#fff1f3}.countdown strong{display:block;color:#a82550;font: bold 25px Georgia,serif;margin-bottom:4px}.heart{position:fixed;top:-50px;pointer-events:none;z-index:3;animation:fall var(--duration) linear forwards;font-size:var(--size)}@keyframes fall{to{transform:translate(var(--drift),110vh) rotate(300deg);opacity:0}}.replay{background:#fce4eb;color:#9a2e50;padding:10px 24px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<section id="question">
+<div class="eyebrow">A very serious question</div>
+<div class="emoji" aria-hidden="true">💌</div>
+<h1>Biva, will you marry me?</h1>
+<p>Please choose your answer carefully. 😌</p>
+<div class="arena" id="arena">
+<button id="yes" type="button">Yes! ❤️</button>
+<button id="no" type="button">No 🙈</button>
+</div>
+<p id="message" aria-live="polite">One tiny question. Two very different answers.</p>
+<button class="exit" id="exit" type="button">I'm done teasing</button>
+</section>
+<section class="result" id="result" hidden>
+<div class="eyebrow">My favorite answer</div>
+<div class="emoji" aria-hidden="true">💍</div>
+<h1>Best decision ever!</h1>
+<p>Biva, out of all the people in the world, I am so happy that I get to share my life with you.</p>
+<p>May Allah bless our marriage with love, peace, laughter and countless beautiful memories. Ameen. ❤️</p>
+<div class="countdown"><strong id="count"></strong><span class="small" id="countLabel">Until our wedding reception · December 19, 2026</span></div>
+<p>With love, always,<br><strong>Shakib</strong></p>
+<button class="replay" id="replay" type="button">Play again</button>
+</section>
+<section class="result" id="goodbye" hidden><div class="emoji" aria-hidden="true">🌷</div><h1>Just teasing!</h1><p>Whatever button you choose, I hope this made you smile. ❤️</p><button class="replay" id="back" type="button">Play again</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const no=$('no'),yes=$('yes'),arena=$('arena'),msg=$('message');
+const messages=["Oops! Your finger slipped, right? 😏","Are you absolutely sure, madam?","The wedding invitation is already published! 😂","Error 404: Alternative husband not found.","Nice try! Your future husband is waiting. 😌","Think of all the food we'll share! 🍕","Still trying? This button has unlimited energy! 😂"];
+let tries=0;
+function place(initial=false){
+ const w=arena.clientWidth,h=arena.clientHeight,bw=no.offsetWidth,bh=no.offsetHeight,pad=8;
+ if(!w||!h)return;
+ const maxX=Math.max(pad,w-bw-pad),maxY=Math.max(pad,h-bh-pad);
+ if(initial){no.style.left=maxX+'px';no.style.top=maxY+'px';return;}
+ const ar=arena.getBoundingClientRect(),yr=yes.getBoundingClientRect();
+ const y={l:yr.left-ar.left-10,r:yr.right-ar.left+10,t:yr.top-ar.top-10,b:yr.bottom-ar.top+10};
+ const oldX=no.offsetLeft,oldY=no.offsetTop;
+ let candidates=[];
+ for(let i=0;i<70;i++){
+  let x=pad+Math.random()*(maxX-pad),t=pad+Math.random()*(maxY-pad);
+  if(x+bw<y.l||x>y.r||t+bh<y.t||t>y.b)candidates.push({x,t,d:Math.hypot(x-oldX,t-oldY)});
+ }
+ const corners=[{x:pad,t:pad},{x:maxX,t:pad},{x:pad,t:maxY},{x:maxX,t:maxY}].map(c=>({...c,d:Math.hypot(c.x-oldX,c.t-oldY)})).filter(c=>c.x+bw<y.l||c.x>y.r||c.t+bh<y.t||c.t>y.b);
+ candidates.push(...corners);candidates.sort((a,b)=>b.d-a.d);
+ const c=candidates[Math.floor(Math.random()*Math.min(4,candidates.length))]||{x:pad,t:pad};no.style.left=c.x+'px';no.style.top=c.t+'px';
+}
+function dodge(e){
+ if(e){e.preventDefault();e.stopPropagation();}
+ msg.textContent=messages[tries % messages.length];
+ tries++;
+ place();
+}
+no.addEventListener('pointerdown',dodge);
+no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge(e)});
+no.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.detail===0)dodge(e);});
+no.addEventListener('contextmenu',e=>e.preventDefault());
+yes.addEventListener('click',()=>finish(true));$('exit').addEventListener('click',()=>finish(false));
+function finish(accepted){$('question').hidden=true;$(accepted?'result':'goodbye').hidden=false;if(accepted){updateCount();celebrate();}}
+function updateCount(){const target=new Date('2026-12-19T12:00:00+06:00');const left=target-Date.now();if(left<=0){$('count').textContent='Our special day ❤️';$('countLabel').textContent='December 19, 2026';return;}const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60;$('count').textContent=`${d}d ${h}h ${m}m`;}
+function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<35;i++){let el=document.createElement('span');el.className='heart';el.setAttribute('aria-hidden','true');el.textContent=['❤️','💗','💕','🌸'][i%4];el.style.left=Math.random()*100+'vw';el.style.setProperty('--size',(14+Math.random()*20)+'px');el.style.setProperty('--duration',(2+Math.random()*2)+'s');el.style.setProperty('--drift',(-70+Math.random()*140)+'px');el.style.animationDelay=Math.random()*.8+'s';document.body.append(el);setTimeout(()=>el.remove(),5200);}}
+function reset(){document.querySelectorAll('.heart').forEach(e=>e.remove());$('result').hidden=true;$('goodbye').hidden=true;$('question').hidden=false;tries=0;no.textContent='No 🙈';msg.textContent='One tiny question. Two very different answers.';place(true);}
+$('replay').addEventListener('click',reset);$('back').addEventListener('click',reset);window.addEventListener('resize',()=>place(true));setInterval(()=>{if(!$('result').hidden)updateCount()},15000);place(true);
+</script>
+</body>
+</html>
